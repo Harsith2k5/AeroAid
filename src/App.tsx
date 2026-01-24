@@ -1,106 +1,121 @@
-import { useState, useEffect } from 'react';
-import { supabase } from './lib/supabase';
-import LandingPage from './components/LandingPage';
-import Layout from './components/Layout';
+import { useState } from 'react';
+import { Menu, Plane } from 'lucide-react';
 import Sidebar from './components/Sidebar';
 import Dashboard from './components/Dashboard';
-import DronesPage from './components/DronesPage';
-import MissionsPage from './components/MissionsPage';
-import MedicalPodsPage from './components/MedicalPodsPage';
-import HospitalsPage from './components/HospitalsPage';
-import AnalyticsPage from './components/AnalyticsPage';
-import AboutPage from './components/AboutPage';
-import SettingsPage from './components/SettingsPage';
-
-function App() {
-  const [currentView, setCurrentView] = useState<'landing' | 'dashboard'>('landing');
-  const [currentPage, setCurrentPage] = useState('dashboard');
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [unreadAlerts, setUnreadAlerts] = useState(0);
-
-  useEffect(() => {
-    if (currentView === 'dashboard') {
-      fetchUnreadAlerts();
-      const interval = setInterval(fetchUnreadAlerts, 10000);
-      return () => clearInterval(interval);
-    }
-  }, [currentView]);
-
-  const fetchUnreadAlerts = async () => {
-    try {
-      const { count } = await supabase
-        .from('alerts')
-        .select('*', { count: 'exact', head: true })
-        .eq('read', false);
-
-      if (count !== null) setUnreadAlerts(count);
-    } catch (error) {
-      console.error('Error fetching alerts:', error);
-    }
-  };
-
-  const handleEnterDashboard = () => {
-    setCurrentView('dashboard');
-    setCurrentPage('dashboard');
-  };
-
-  const handleLearnMore = () => {
-    setCurrentView('dashboard');
-    setCurrentPage('about');
-  };
-
-  if (currentView === 'landing') {
-    return (
-      <LandingPage
-        onEnterDashboard={handleEnterDashboard}
-        onLearnMore={handleLearnMore}
-      />
-    );
-  }
-
-  const renderPage = () => {
-    switch (currentPage) {
-      case 'dashboard':
-        return <Dashboard />;
-      case 'drones':
-        return <DronesPage />;
-      case 'missions':
-        return <MissionsPage />;
-      case 'pods':
-        return <MedicalPodsPage />;
-      case 'hospitals':
-        return <HospitalsPage />;
-      case 'analytics':
-        return <AnalyticsPage />;
-      case 'about':
-        return <AboutPage />;
-      case 'settings':
-        return <SettingsPage />;
-      default:
-        return <Dashboard />;
-    }
-  };
+// We will create this LiveDispatch component next
+import LiveDispatch from './components/LiveDispatch'; 
+import Incidents from './components/Incidents';
+import ActiveFleet from './components/ActiveFleet';
+import SmartPayloads from './SmartPayloads';
+import NetworkNodes from './NetworkNodes';
+import FlightLogs from './FlightLogs';
+import Performance from './Performance';
+import Configuration from './Configuration';
+export default function App() {
+  const [activePage, setActivePage] = useState('dashboard');
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
   return (
-    <div className="min-h-screen bg-[#0B0F14]">
-      <Layout
-        onMenuClick={() => setSidebarOpen(true)}
-        notificationCount={unreadAlerts}
-      >
-        <div className="flex">
-          <Sidebar
-            currentPage={currentPage}
-            onNavigate={setCurrentPage}
-            isOpen={sidebarOpen}
-            onClose={() => setSidebarOpen(false)}
-          />
-          <main className="flex-1 lg:ml-64">
-            {renderPage()}
-          </main>
+    <div className="min-h-screen bg-slate-950 text-slate-200 font-sans selection:bg-indigo-500/30 overflow-hidden">
+      
+      {/* 1. TOP NAVBAR (Fixed) */}
+      <nav className="fixed top-0 left-0 right-0 h-16 bg-slate-950 border-b border-slate-800/60 z-50 px-4 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <button 
+            onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+            className="lg:hidden p-2 text-slate-400 hover:text-white"
+          >
+            <Menu className="w-6 h-6" />
+          </button>
+
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center shadow-lg shadow-indigo-500/20">
+              <Plane className="w-5 h-5 text-white transform -rotate-45" />
+            </div>
+            <span className="text-xl font-bold tracking-tight text-slate-100 hidden sm:block">
+              Aero<span className="text-indigo-400">AID</span>
+            </span>
+          </div>
         </div>
-      </Layout>
+        
+        <div className="flex items-center gap-4">
+           <div className="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-xs font-bold text-indigo-400">
+             OP
+           </div>
+        </div>
+      </nav>
+
+      {/* 2. SIDEBAR (Managed) */}
+      <Sidebar 
+        currentPage={activePage} 
+        onNavigate={setActivePage} 
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
+      />
+
+      {/* 3. DYNAMIC CONTENT AREA */}
+      <main 
+        className={`
+          pt-16 h-screen 
+          transition-all duration-300 ease-in-out
+          ${isSidebarOpen ? 'lg:ml-72' : 'lg:ml-0'}
+          flex flex-col /* Ensures children fill height */
+        `}
+      >
+        {/* Render the correct page based on state */}
+        <div className="flex-1 overflow-hidden relative">
+          {activePage === 'dashboard' && (
+            <div className="h-full overflow-y-auto p-6 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+              <Dashboard />
+            </div>
+          )}
+          
+          {/* Note: Map usually shouldn't have padding/scrollbars so it fills the screen */}
+          {activePage === 'map' && <LiveDispatch />}
+          
+          {activePage === 'incidents' && (
+            <div className="h-full overflow-hidden p-6">
+              <Incidents />
+            </div>
+          )}
+          {activePage === 'drones' && (
+            <div className="h-full overflow-hidden p-6">
+              <ActiveFleet />
+            </div>
+          )}
+          {activePage === 'pods' && (
+            <div className="h-full overflow-hidden p-6">
+              <SmartPayloads />
+            </div>
+          )}
+          {activePage === 'network' && (
+            <div className="h-full overflow-hidden p-6">
+              <NetworkNodes />
+            </div>
+          )}
+          {/* Flight Logs */}
+{activePage === 'analytics' && (
+  <div className="h-full overflow-hidden p-6">
+    <FlightLogs />
+  </div>
+)}
+
+{/* Performance */}
+{activePage === 'reports' && (
+  <div className="h-full overflow-hidden p-6">
+    <Performance />
+  </div>
+)}
+
+{/* Settings */}
+{activePage === 'settings' && (
+  <div className="h-full overflow-hidden p-6">
+    <Configuration />
+  </div>
+)}
+        </div>
+      </main>
+
     </div>
   );
 }
-
-export default App;
