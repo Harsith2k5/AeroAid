@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Menu, Plane } from 'lucide-react';
 import Sidebar from './components/Sidebar';
 import Dashboard from './components/Dashboard';
-// We will create this LiveDispatch component next
 import LiveDispatch from './components/LiveDispatch'; 
 import Incidents from './components/Incidents';
 import ActiveFleet from './components/ActiveFleet';
@@ -11,6 +10,8 @@ import NetworkNodes from './NetworkNodes';
 import FlightLogs from './FlightLogs';
 import Performance from './Performance';
 import Configuration from './Configuration';
+import DroneTelemetry from './components/DroneTelemetry'; // <--- IMPORT THIS
+
 export default function App() {
   const [activePage, setActivePage] = useState('dashboard');
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -64,13 +65,13 @@ export default function App() {
       >
         {/* Render the correct page based on state */}
         <div className="flex-1 overflow-hidden relative">
+          
           {activePage === 'dashboard' && (
             <div className="h-full overflow-y-auto p-6 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
               <Dashboard />
             </div>
           )}
           
-          {/* Note: Map usually shouldn't have padding/scrollbars so it fills the screen */}
           {activePage === 'map' && <LiveDispatch />}
           
           {activePage === 'incidents' && (
@@ -78,41 +79,49 @@ export default function App() {
               <Incidents />
             </div>
           )}
+          
           {activePage === 'drones' && (
             <div className="h-full overflow-hidden p-6">
               <ActiveFleet />
             </div>
           )}
+
+          {/* --- NEW TELEMETRY PAGE --- */}
+          {activePage === 'telemetry' && (
+            <div className="h-full overflow-y-auto">
+              <DroneTelemetry />
+            </div>
+          )}
+
           {activePage === 'pods' && (
             <div className="h-full overflow-hidden p-6">
               <SmartPayloads />
             </div>
           )}
+          
           {activePage === 'network' && (
             <div className="h-full overflow-hidden p-6">
               <NetworkNodes />
             </div>
           )}
-          {/* Flight Logs */}
-{activePage === 'analytics' && (
-  <div className="h-full overflow-hidden p-6">
-    <FlightLogs />
-  </div>
-)}
+          
+          {activePage === 'analytics' && (
+            <div className="h-full overflow-hidden p-6">
+              <FlightLogs />
+            </div>
+          )}
 
-{/* Performance */}
-{activePage === 'reports' && (
-  <div className="h-full overflow-hidden p-6">
-    <Performance />
-  </div>
-)}
+          {activePage === 'reports' && (
+            <div className="h-full overflow-hidden p-6">
+              <Performance />
+            </div>
+          )}
 
-{/* Settings */}
-{activePage === 'settings' && (
-  <div className="h-full overflow-hidden p-6">
-    <Configuration />
-  </div>
-)}
+          {activePage === 'settings' && (
+            <div className="h-full overflow-hidden p-6">
+              <Configuration />
+            </div>
+          )}
         </div>
       </main>
 

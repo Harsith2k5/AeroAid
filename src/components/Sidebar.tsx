@@ -10,7 +10,8 @@ import {
   History,
   AlertOctagon,
   LogOut,
-  PanelLeftClose
+  PanelLeftClose,
+  Activity // <--- IMPORT THIS
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -33,6 +34,7 @@ const menuItems = [
     group: 'Assets',
     items: [
       { id: 'drones', label: 'Active Fleet', icon: Plane },
+      { id: 'telemetry', label: 'Live Telemetry', icon: Activity }, // <--- ADD THIS LINE
       { id: 'pods', label: 'Smart Payloads', icon: Package },
       { id: 'network', label: 'Network Nodes', icon: Network },
     ]
